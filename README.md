@@ -56,7 +56,7 @@ Got bored and decided to make a discord bot
   - Output: Plain text current AAA national average gas price.
 
 - `/feargreed`
-  - Output: Plain text CNN Fear & Greed Index value and label.
+  - Output: CNN Fear & Greed Index value, label, and date. If the live feed is unavailable, the bot uses a [daily snapshot](https://github.com/whit3rabbit/fear-greed-data). Readings older than five days are skipped.
 
 ### Sports And Travel
 
@@ -140,7 +140,7 @@ npm start     # production
 | `CLIENT_ID` | Discord application client ID |
 | `GUILD_ID` | (Optional) Guild ID for fast command registration during development |
 | `WEATHER_API_KEY` | API key for OpenWeatherMap (used by `/weather`) |
-| `RAPIDAPI_KEY` | RapidAPI key for the Fear & Greed Index (`/feargreed`) and flight tracking (`/flight`) |
+| `RAPIDAPI_KEY` | RapidAPI key for flight tracking (`/flight`) |
 | `FLIGHT_DIARY_API_URL` | (Optional) Base URL for the flight-diary API used by `/diary` (defaults to the hosted instance) |
 
 ## Files

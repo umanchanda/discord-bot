@@ -1,16 +1,39 @@
 const { SlashCommandBuilder } = require('@discordjs/builders');
 const axios = require('axios');
 
+const feeds = [
+    'https://production.dataviz.cnn.io/index/fearandgreed/graphdata',
+    // CNN can return HTTP 418 to bots. This daily snapshot uses the same schema.
+    'https://raw.githubusercontent.com/whit3rabbit/fear-greed-data/main/json/cnn_output.json',
+];
+const ratings = ['Extreme Fear', 'Fear', 'Neutral', 'Greed', 'Extreme Greed'];
+const maxAgeMs = 5 * 24 * 60 * 60 * 1000; // Allow for long market weekends.
+
+function formatReading(reading) {
+    const { score, rating, timestamp } = reading ?? {};
+    if (!Number.isFinite(score) || score < 0 || score > 100) return null;
+    const label = ratings.find(name => name.toLowerCase() === rating);
+    if (!label || typeof timestamp !== 'string') return null;
+
+    const time = Date.parse(timestamp);
+    const age = Date.now() - time;
+    if (!Number.isFinite(time) || age < 0 || age > maxAgeMs) return null;
+
+    const date = new Date(time).toISOString().slice(0, 10);
+    return `CNN Fear & Greed Index: **${Math.round(score)}/100** — **${label}** (as of ${date})`;
+}
+
 async function fetchFearGreedMessage() {
-    const res = await axios.get('https://fear-and-greed-index.p.rapidapi.com/v1/fgi', {
-        headers: {
-            'X-RapidAPI-Key': process.env.RAPIDAPI_KEY,
-            'X-RapidAPI-Host': 'fear-and-greed-index.p.rapidapi.com',
-        },
-    });
-    const now = res.data?.fgi?.now;
-    if (!now || now.value == null) return null;
-    return `CNN Fear & Greed Index: **${now.value}/100** — **${now.valueText}**`;
+    for (const url of feeds) {
+        try {
+            const { data } = await axios.get(url, { timeout: 5000, maxContentLength: 5_000_000 });
+            const message = formatReading(data?.fear_and_greed);
+            if (message) return message;
+        } catch (err) {
+            console.warn('Fear & Greed fetch failed:', url, err.response?.status ?? err.code);
+        }
+    }
+    return null;
 }
 
 module.exports = {
@@ -20,13 +43,7 @@ module.exports = {
     fetchFearGreedMessage,
     async execute(interaction) {
         await interaction.deferReply();
-        try {
-            const msg = await fetchFearGreedMessage();
-            if (!msg) return interaction.editReply('No Fear & Greed data available right now.');
-            return interaction.editReply(msg);
-        } catch (err) {
-            console.error('Fear & Greed command error:', err);
-            try { await interaction.editReply('Failed to fetch Fear & Greed Index.'); } catch (e) {}
-        }
+        const msg = await fetchFearGreedMessage();
+        return interaction.editReply(msg ?? 'No Fear & Greed data available right now.');
     },
 };
