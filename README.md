@@ -52,8 +52,8 @@ Got bored and decided to make a discord bot
 - `/price ticker:TICKER`
   - Output: Plain text latest quote for the requested stock ticker, including price, change, and percent change.
 
-- `/gas`
-  - Output: Plain text current AAA national average gas price.
+- `/gas [state]`
+  - Shows AAA’s average price per gallon of regular gas nationwide. Use `/gas state:IL` or `/gas state:Illinois` for a state average. All 50 states and the District of Columbia (`DC`) are supported.
 
 - `/feargreed`
   - Output: CNN Fear & Greed Index value, label, and date. If the live feed is unavailable, the bot uses a [daily snapshot](https://github.com/whit3rabbit/fear-greed-data). Readings older than five days are skipped.
